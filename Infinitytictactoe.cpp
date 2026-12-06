@@ -64,7 +64,65 @@ vector<Move<char>> InfinityBoard :: get_valid_moves(char symbol) const{
     }
     return validmoves;
 }
+// for smart AI
+unique_ptr<Board<char>> InfinityBoard :: clone() const {
+     return make_unique<InfinityBoard>(*this);
+}
 
+//////////Infinity Players Class //////////
+
+char InfinityPlayers :: opp_symbol() const{
+    return (symbol == 'X') ? 'O' : 'X';
+}
+int InfinityPlayers::minimax(Board<char>& sim_board, int depth, bool is_maximizing) const {
+    Player<char> me("me", symbol, PlayerType::AI);
+    Player<char> opp("opp", opp_symbol(), PlayerType::AI);
+
+    if (sim_board.is_win(me))  return 10 + depth;      // Ai wins
+    if (sim_board.is_win(opp)) return -(10 + depth);   // Opponent wins
+    if (depth == 0) return 0;                          // base case
+
+    char turn = is_maximizing ? symbol : opp_symbol();
+    vector<Move<char>> moves = sim_board.get_valid_moves(turn);
+    if (moves.empty()) return 0;
+
+    int best = is_maximizing ? -1000 : 1000;
+    for (const Move<char>& m : moves) {
+        auto copy = sim_board.clone();
+        copy->update_board(m);
+        int score = minimax(*copy, depth - 1, !is_maximizing); // recursion
+        if (is_maximizing) best = max(best, score);
+        else               best = min(best, score);
+    }
+    return best;
+}
+
+optional<Move<char>> InfinityPlayers::choose_move() {
+    if (type != PlayerType::AI) return nullopt;
+
+    const Board<char>* real = get_board_ptr();
+    if (!real) return nullopt;
+
+    vector<Move<char>> moves = real->get_valid_moves(symbol);
+    if (moves.empty()) return nullopt;
+
+    int bestScore = -1000;
+    Move<char> bestMove = moves[0];
+
+    for (const Move<char>& m : moves) {
+        auto copy = real->clone();                // copy of board
+        copy->update_board(m);                    // checking moves on the copy
+        int score = minimax(*copy, 4, false);     // opponent turn (AI assumptions)
+        if (score > bestScore) {                  // Best score move 
+            bestScore = score;
+            bestMove = m;
+        }
+    }
+    return bestMove;
+}
+
+
+//////////Infinity UI Class //////////
 InfinityUI :: InfinityUI() : ConsoleUI<char>(3) {}
 
 array<shared_ptr<Player<char>>,2> InfinityUI :: setup_players(){
@@ -74,10 +132,10 @@ array<shared_ptr<Player<char>>,2> InfinityUI :: setup_players(){
 
     switch(type1){
         case PlayerType::HUMAN:
+        case PlayerType:: AI:
             players[0] = make_shared<InfinityPlayers>(name1,'X',type1);
             break;
-        case PlayerType::RANDOM:
-        case PlayerType:: AI:   //AI not implemented so treated as random.
+        case PlayerType::RANDOM:   
             players[0] = make_shared<RandomPlayer<char>>(name1,'X');
             break;
     }
@@ -86,10 +144,10 @@ array<shared_ptr<Player<char>>,2> InfinityUI :: setup_players(){
     
     switch(type2){
         case PlayerType::HUMAN:
+        case PlayerType:: AI:
             players[1] = make_shared<InfinityPlayers>(name2,'O',type2);
             break;
         case PlayerType::RANDOM:
-        case PlayerType:: AI:   //AI not implemented so treated as random.
             players[1] = make_shared<RandomPlayer<char>>(name2,'O');
             break;
     }

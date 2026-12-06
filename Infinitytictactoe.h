@@ -25,16 +25,25 @@ class InfinityBoard : public Board<char>{
     // Empty cells >> Valid Moves
     vector<Move<char>> get_valid_moves(char symbol) const override;
 
+    // for Smart AI
+    unique_ptr<Board<char>> clone() const override; // snapshot of current board
+
+
 };
 
-class InfinityPlayers : public Player<char>{
+class InfinityPlayers : public Player<char>{  // SMART AI AND HUMAN
     
     public:
     // Main constructor for main player info
     InfinityPlayers(string name, char symbol, PlayerType type)
         : Player(name, symbol, type) {
     }  
+    // for smart AI
+    optional<Move<char>> choose_move() override;
 
+    private: // smart AI functions
+    char opp_symbol() const; 
+    int minimax(Board<char>& sim_board, int depth, bool is_maximizing) const;
 };
 
 class InfinityUI : public ConsoleUI<char>{
