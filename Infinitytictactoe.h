@@ -13,9 +13,9 @@ using namespace bgf;
 class InfinityBoard : public Board<char>{
     protected:
       static constexpr char BLANK = ' ';
-      queue<pair<int,int>> xMoves,oMoves; // queue to store the moves
+      queue<pair<int,int>> Xmoves,Omoves; // queue to store the moves
     public:
-    InfinityBoard() : Board<char>(3, 3, BLANK){} // 3x3 fixed with blank spots
+    InfinityBoard();
     // Mandatory Functions
     bool update_board(const Move<char>& move)  override; 
     bool is_win(const Player<char>& player) const override;
