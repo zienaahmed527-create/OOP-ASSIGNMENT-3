@@ -139,12 +139,16 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="FourInARow.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Numerical.cpp" />
+    <ClCompile Include="SUS.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardGame_Framework.h" />
+    <ClInclude Include="FourInARow.h" />
     <ClInclude Include="Numerical.h" />
+    <ClInclude Include="SUS.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

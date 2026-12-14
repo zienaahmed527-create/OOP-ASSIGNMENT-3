@@ -88,15 +88,25 @@ std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
 NumericalUI::NumericalUI() : bgf::ConsoleUI<int>(3) {}
 
 std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalUI::setup_players() {
-    std::string name1 = prompt_player_name("Player 1 (Odd Numbers)");
-    auto p1 = std::make_shared<bgf::Player<int>>(name1, 1, bgf::PlayerType::HUMAN); 
+    auto create = [this](const std::string& label, int sym) -> std::shared_ptr<bgf::Player<int>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
 
-    std::string name2 = prompt_player_name("Player 2 (Even Numbers)");
-    auto p2 = std::make_shared<bgf::Player<int>>(name2, 2, bgf::PlayerType::HUMAN); 
+        switch (type) {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<int>>(name, sym);
+        case bgf::PlayerType::AI:
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<int>>(name, sym, bgf::PlayerType::HUMAN);
+        }
+        };
 
-    return { p1, p2 };
+    return {
+        create("Player 1 (Odd Numbers)", 1),
+        create("Player 2 (Even Numbers)", 2)
+    };
 }
-
 std::optional<bgf::Move<int>> NumericalUI::get_human_move(const bgf::Player<int>& player) {
     int x, y, number;
     std::cout << "\n" << player.get_name() << ", enter row, col, and number (e.g., 0 1 5): ";

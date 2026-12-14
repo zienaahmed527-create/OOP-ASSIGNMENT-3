@@ -21,12 +21,24 @@
     <ClCompile Include="Numerical.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="SUS.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FourInARow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Numerical.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="BoardGame_Framework.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SUS.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FourInARow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
