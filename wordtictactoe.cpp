@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdlib>
 #include "wordtictactoe.h"
 #include <algorithm>
 using namespace std;
@@ -121,14 +122,71 @@ vector<Move<char>> WordBoard :: get_valid_moves(char symbol) const {
             }
         }
     }
+    return validmoves;
 }
 WordPlayer :: WordPlayer(string name,char symbol, PlayerType type) : Player(name,symbol,type){}
 
+optional<Move<char>> WordPlayer ::choose_move(){
+    vector<Move<char>> moves = get_board_ptr() -> get_valid_moves('A'); // A is nothing .. just for parameter
+    int i = rand() % moves.size();  // choosing random index from vector valid moves to choose move
+    char alphabet = 'A' + rand() % 26;
+    return Move<char>(moves[i].get_x(),moves[i].get_y(),alphabet);
+}
+
+
+optional<Move<char>> WordUI :: get_human_move(const Player<char>& player) {
+    char userinput;
+    cout << "Enter Alphabet: ";
+    while(!(cin >> userinput)){
+        cin.clear();
+        cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        cout << "Invalid input. Please enter a letter :  ";
+    }
+    userinput = toupper(userinput);
+    int x,y;
+    cout << "\n" << player.get_name() << 
+         " enter x and y (0 to 2): ";
+    while(!(cin >> x >> y )){
+        cin.clear();
+        cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        cout << "Invalid input. Please enter two numbers between 0 and 2 :  ";
+    }
+    return Move<char>(x,y,userinput);
+}
+
+
 array<shared_ptr<Player<char>>, 2> WordUI :: setup_players() {
     array<shared_ptr<Player<char>>, 2> players;
-    for(int i = 0 ; i < 28 ; i++){  // vector containing all alphabets
-        alphabet[i] = 'A' + i;
-    }
     string name1 = prompt_player_name("Player 1");
     PlayerType type1 = prompt_player_type("Player 1");
+
+    switch(type1){
+      case PlayerType ::HUMAN:
+       players[0]= make_shared<WordPlayer>(name1,'A',type1);
+        // A is random to fulfill the parameter needed
+       break;
+      case PlayerType :: RANDOM:
+      case PlayerType :: AI:
+       players[0] = make_shared <WordPlayer>(name1,'B',type1);
+        // B is random to fulfill the parameter needed
+       break;
+    }
+
+    string name2 = prompt_player_name("Player 2");
+    PlayerType type2 = prompt_player_type("Player 2");
+
+    switch(type2){
+    case PlayerType ::HUMAN:
+    players[1]= make_shared<WordPlayer>(name2,'A',type2); 
+    // A is random to fulfill the parameter needed
+    // changed in get_human_move()
+    break;
+    case PlayerType :: RANDOM:
+    case PlayerType :: AI:
+    players[1] = make_shared <WordPlayer>(name2,'B',type2);
+     // B is random to fulfill the parameter needed
+    // changed in choose_move()
+    break;
+    }
+    return players;
 }

@@ -1,3 +1,4 @@
+#pragma once
 #include <iostream>
 #include "BoardGame_Framework.h"
 #include <string>
@@ -24,12 +25,13 @@ class WordBoard : public Board<char> {
 class WordPlayer : public Player<char>{
     public:
     WordPlayer(string name,char symbol, PlayerType type);  
+    optional<Move<char>> choose_move() override; // for random / AI
 };
 
 class WordUI : public ConsoleUI<char> {
 protected:
-vector<char> alphabet;
 public:
-array<shared_ptr<Player<char>>, 2> setup_players() override;
 optional<Move<char>> get_human_move(const Player<char>& player) override;
+array<shared_ptr<Player<char>>, 2> setup_players(); // function overload
+
 };
