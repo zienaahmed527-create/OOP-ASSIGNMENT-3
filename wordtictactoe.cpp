@@ -17,6 +17,7 @@ bool WordBoard :: update_board(const Move <char>&move){
     n_moves++;
     return true;
 }
+vector<string> WordBoard::wordFileLoad;
 
 bool WordBoard :: load_validnames(const string& checkword) const{  // extract words from file
     ifstream file("dic.txt");
@@ -28,15 +29,15 @@ bool WordBoard :: load_validnames(const string& checkword) const{  // extract wo
     cout << "couldn't load file" << endl;
     return false;
     }
-
-    while(file >> word){
-        if(word == checkword){
-          return true;
-        } else {
-            if(word == reversedword){
-                return true;
-            }
-        }
+   if(wordFileLoad.empty()){
+        while(file >> word){
+        wordFileLoad.push_back(word);
+    }
+   }   
+    if(find(wordFileLoad.begin(),wordFileLoad.end(),checkword) != wordFileLoad.end()){
+        return true;
+    } else if(find(wordFileLoad.begin(),wordFileLoad.end(),reversedword) != wordFileLoad.end()){
+        return true;
     }
 
  return false;
@@ -124,10 +125,34 @@ vector<Move<char>> WordBoard :: get_valid_moves(char symbol) const {
     }
     return validmoves;
 }
+
+// SMART AI FUNCTION
+unique_ptr<Board<char>> WordBoard::clone() const {
+    return make_unique<WordBoard>(*this);
+}
+
+
 WordPlayer :: WordPlayer(string name,char symbol, PlayerType type) : Player(name,symbol,type){}
 
 optional<Move<char>> WordPlayer ::choose_move(){
-    vector<Move<char>> moves = get_board_ptr() -> get_valid_moves('A'); // A is nothing .. just for parameter
+ vector<Move<char>> moves = get_board_ptr() -> get_valid_moves('A'); // A is nothing .. just for parameter
+    // FOR SMART AI
+  if (get_type() == PlayerType::AI) {
+        for (auto& m : moves) {                     
+            for (char c = 'A'; c <= 'Z'; c++) {     // loop to check all alphabets
+                auto copy = get_board_ptr()->clone();   // board copy
+                Move<char> tryMove(m.get_x(), m.get_y(), c);
+                copy->update_board(tryMove);            
+                if (copy->is_win(*this)) {      // word is collected         
+                    return tryMove;             // play it   
+                }
+            }
+        }
+    }
+
+
+    // FOR RANDOM PLAYER 
+    // also used when return tryMove is false >> AI didn't win by any move
     int i = rand() % moves.size();  // choosing random index from vector valid moves to choose move
     char alphabet = 'A' + rand() % 26;
     return Move<char>(moves[i].get_x(),moves[i].get_y(),alphabet);
@@ -189,4 +214,12 @@ array<shared_ptr<Player<char>>, 2> WordUI :: setup_players() {
     break;
     }
     return players;
+}
+
+void rungame(){
+ auto gameui = make_shared<WordUI>();
+    auto gameboard = make_shared<WordBoard>();
+    auto players = gameui -> setup_players();
+    GameEngine<char> game(gameboard,players,gameui);
+    game.run();
 }

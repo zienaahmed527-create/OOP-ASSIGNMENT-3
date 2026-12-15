@@ -9,13 +9,14 @@ using namespace bgf;
 class WordBoard : public Board<char> {
     protected:
     static constexpr char BLANK =' ';
+    static vector<string> wordFileLoad;
     public:
     WordBoard();
     // Mandatory
    bool update_board(const Move<char>& move) override;
    bool is_win(const Player<char>& player) const override;
    bool is_draw(const Player<char>& player) const override;
-
+   unique_ptr<Board<char>> clone() const override;
    bool load_validnames(const string& checkword) const ;
     
    // for random computer
@@ -35,3 +36,5 @@ optional<Move<char>> get_human_move(const Player<char>& player) override;
 array<shared_ptr<Player<char>>, 2> setup_players(); // function overload
 
 };
+
+void rungame();
