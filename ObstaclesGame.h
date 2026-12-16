@@ -16,7 +16,6 @@ private:
     int moves_in_round = 0;
     mt19937 rng;
     void add_random_obstacles();
-    bool has_four(char symbol) const;
 
 public:
     ObstaclesBoard();
@@ -26,6 +25,7 @@ public:
     bool undo_move(const Move<char>& move) override;
     unique_ptr<Board<char>> clone() const override;
     vector<Move<char>> get_valid_moves(char symbol) const override;
+    bool has_four(char symbol) const;
 };
 
 class ObstaclesSmartAI : public Player<char> {
