@@ -216,7 +216,7 @@ array<shared_ptr<Player<char>>, 2> WordUI :: setup_players() {
     return players;
 }
 
-void rungame(){
+void run_wordtictactoe(){
  auto gameui = make_shared<WordUI>();
     auto gameboard = make_shared<WordBoard>();
     auto players = gameui -> setup_players();

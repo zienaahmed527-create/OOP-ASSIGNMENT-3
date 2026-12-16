@@ -37,4 +37,4 @@ array<shared_ptr<Player<char>>, 2> setup_players(); // function overload
 
 };
 
-void rungame();
+void run_wordtictactoe();
