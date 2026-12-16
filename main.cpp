@@ -8,6 +8,7 @@
 #include "SUS.h"
 #include "FourInARow.h"
 #include "5x5tictactoe.h"
+#include "wordtictactoe.h"
 
 using namespace std;
 using namespace bgf;
@@ -59,7 +60,9 @@ int main() {
             GameEngine<char> engine(board, ui->setup_players(), ui);
             engine.run();
         } else if(choice == 5){
-           rungame();
+           run_5x5tictactoe();
+        } else if(choice == 6){
+            run_wordtictactoe();
         }
         else if (choice < 12) {
             cout << "Invalid choice.\n";
