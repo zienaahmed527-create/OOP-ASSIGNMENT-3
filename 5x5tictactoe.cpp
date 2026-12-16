@@ -77,6 +77,61 @@ vector<Move<char>> XO_Board :: get_valid_moves(char symbol) const { // for rando
     return valid_moves;
 }
 
+unique_ptr<Board<char>> XO_Board :: clone() const {  // Smart AI board copy
+  return make_unique<XO_Board>(*this); 
+}
+
+optional<Move<char>> XO_Player :: choose_move(){
+  const Board<char>* board = get_board_ptr();
+  if(board == nullptr){
+    return nullopt;
+  }
+
+  char me = symbol;
+  char opp = (me == 'X') ? 'O' : 'X';
+
+  // el score = 3dd el satr bta3i - 3dd el satr bta3 el khasm
+  auto evaluate = [&](const Board<char>& b){
+    const XO_Board& xo = static_cast<const XO_Board&>(b);
+    return xo.countlines(me) - xo.countlines(opp);
+  };
+
+  vector<Move<char>> myMoves = board->get_valid_moves(me);
+  if(myMoves.empty()){
+    return nullopt;
+  }
+
+  int bestScore = -1000;
+  Move<char> bestMove = myMoves[0];
+
+  for(const Move<char>& m1 : myMoves){
+    unique_ptr<Board<char>> b1 = board->clone();
+    b1->update_board(m1);
+
+    int score;
+    if(b1->get_n_moves() >= 24){
+      score = evaluate(*b1);   // game done
+    } else {
+      // calculating opponent moves
+      score = 1000;
+      for(const Move<char>& m2 : b1->get_valid_moves(opp)){
+        unique_ptr<Board<char>> b2 = b1->clone();
+        b2->update_board(m2);
+        int s = evaluate(*b2);
+        if(s < score){
+          score = s;
+        }
+      }
+    }
+
+    // choosing best move by score
+    if(score > bestScore){
+      bestScore = score;
+      bestMove = m1;
+    }
+  }
+  return bestMove;
+}
 XO_Player :: XO_Player(string name,char symbol, PlayerType type) : Player<char>(name,symbol,type){
 
 } // parameterized constructor because we need to pass different names and symbols for each player
@@ -121,4 +176,15 @@ optional<Move<char>> XO_UI ::get_human_move(const Player<char>& player) {
     cout << "Invalid input. Enter x and y (0 to 4): ";
   }
   return optional<Move<char>>(Move<char>(x, y, player.get_symbol()));
+}
+
+void rungame(){
+    auto gameui = make_shared<XO_UI>();
+    auto gameboard = make_shared<XO_Board>();
+    auto players = gameui -> setup_players();
+
+    GameEngine<char> game(gameboard,players,gameui);
+    game.run();
+    cout << "X lines: " << gameboard->countlines('X') << endl;
+    cout << "O lines: " << gameboard->countlines('O') << endl;
 }
