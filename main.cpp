@@ -72,11 +72,14 @@ int main() {
         } else if(choice == 7){
             run_wordtictactoe();
         }
-        else if (choice < 12) {
+        else if (choice > 12) {
             cout << "Invalid choice.\n";
             cout << "Enter Choice : " << endl;
             menu();
         }
+    }
+    if(choice == 12){
+        cout << "Program ended" << endl;
     }
 
     return 0;
