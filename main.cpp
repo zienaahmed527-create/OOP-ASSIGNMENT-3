@@ -9,6 +9,7 @@
 #include "FourInARow.h"
 #include "5x5tictactoe.h"
 #include "wordtictactoe.h"
+#include "ObstaclesGame.h"
 
 using namespace std;
 using namespace bgf;
@@ -17,10 +18,12 @@ void menu(){
      cout << "======== App has Started ========" << endl;
      cout << "1.Numerical Tic Tac Toe" << endl;
      cout << "2.Infinity Tic Tac Toe" << endl;
-     cout << "3.SUS Tic Tac Toe" << endl;
-     cout << "4.Four in a Row Tic Tac Toe" << endl;
-     cout << "5.5x5 Tic Tac Toe" << endl;
-     cout << "6.Word Tic Tac Toe" << endl;
+     cout << "3.Obstacles Tic Tac Toe" << endl;
+     cout << "4.SUS Tic Tac Toe" << endl;
+     cout << "5.Four in a Row Tic Tac Toe" << endl;
+     cout << "6.5x5 Tic Tac Toe" << endl;
+     cout << "7.Word Tic Tac Toe" << endl;
+     cout << "12.Exit" << endl;
 }
 
 int main() {
@@ -47,21 +50,26 @@ int main() {
             auto ui = make_shared<InfinityUI>();
             GameEngine<char> engine(board, ui->setup_players(), ui);
             engine.run();
+        } else if(choice == 3){
+            auto board = make_shared<ObstaclesBoard>();
+            auto ui = make_shared<ObstaclesUI>();
+            GameEngine<char> engine(board, ui->setup_players(), ui);
+            engine.run();
         }
-        else if (choice == 3) {
+        else if (choice == 4) {
             auto board = make_shared<SUSBoard>();
             auto ui = make_shared<SUSUI>();
             GameEngine<char> engine(board, ui->setup_players(), ui);
             engine.run();
         }
-        else if (choice == 4) {
+        else if (choice == 5) {
             auto board = make_shared<FourInARowBoard>();
             auto ui = make_shared<FourInARowUI>();
             GameEngine<char> engine(board, ui->setup_players(), ui);
             engine.run();
-        } else if(choice == 5){
-           run_5x5tictactoe();
         } else if(choice == 6){
+           run_5x5tictactoe();
+        } else if(choice == 7){
             run_wordtictactoe();
         }
         else if (choice < 12) {
