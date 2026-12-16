@@ -178,7 +178,7 @@ optional<Move<char>> XO_UI ::get_human_move(const Player<char>& player) {
   return optional<Move<char>>(Move<char>(x, y, player.get_symbol()));
 }
 
-void rungame(){
+void run_5x5tictactoe(){
     auto gameui = make_shared<XO_UI>();
     auto gameboard = make_shared<XO_Board>();
     auto players = gameui -> setup_players();
