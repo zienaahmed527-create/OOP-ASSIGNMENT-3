@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -23,7 +24,7 @@ void menu(){
      cout << "5.Four in a Row Tic Tac Toe" << endl;
      cout << "6.5x5 Tic Tac Toe" << endl;
      cout << "7.Word Tic Tac Toe" << endl;
-     cout << "8.Ptramid Tic Tac Toe" << endl;
+     cout << "8.4x4 Tic Tac Toe" << endl;
      cout << "12.Exit" << endl;
 }
 
@@ -77,19 +78,17 @@ int main() {
         else if (choice == 7) {
             run_wordtictactoe();
         }
-        else if (choice == 8);
-        auto ui = std::make_shared<PyramidConsoleUI>();
-        auto players = ui->setup_players();
-        auto board = std::make_shared<PyramidBoard>();
-        bgf::GameEngine<char> game(
-            board,
-            players,
-            ui
-        );
-        game.run();
-        return 0;
-    }
-
+        else if (choice == 8) {
+            auto board = std::make_shared<TicTacToe4x4Board>();
+            auto ui = std::make_shared<TicTacToe4x4ConsoleUI>();
+            auto players = ui->setup_players();
+            bgf::GameEngine<char> game(
+                board,
+                players,
+                ui
+            );
+            game.run();
+        }
         else if (choice != 12) {
             cout << "Invalid choice" << endl;
         }

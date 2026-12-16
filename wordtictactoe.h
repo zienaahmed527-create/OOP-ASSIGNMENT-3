@@ -33,7 +33,7 @@ class WordUI : public ConsoleUI<char> {
 protected:
 public:
 optional<Move<char>> get_human_move(const Player<char>& player) override;
-array<shared_ptr<Player<char>>, 2> setup_players(); // function overload
+array<shared_ptr<Player<char>>, 2> setup_players(); 
 
 };
 
