@@ -28,9 +28,10 @@ void menu(){
 
 int main() {
     int choice = 0;
-    menu();
 
-    while (choice != 11) {
+    while (choice != 12) {
+        menu();
+        cout << "Enter Choice : " << endl;
 
         if (!(cin >> choice)) {
             if (cin.eof()) break;
@@ -72,15 +73,14 @@ int main() {
         } else if(choice == 7){
             run_wordtictactoe();
         }
-        else if (choice > 12) {
-            cout << "Invalid choice.\n";
-            cout << "Enter Choice : " << endl;
-            menu();
+        else if (choice != 12) {
+            cout << "Invalid choice" << endl;
         }
     }
     if(choice == 12){
         cout << "Program ended" << endl;
     }
+    
 
     return 0;
 }
