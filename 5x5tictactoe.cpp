@@ -90,7 +90,7 @@ optional<Move<char>> XO_Player :: choose_move(){
   char me = symbol;
   char opp = (me == 'X') ? 'O' : 'X';
 
-  // el score = 3dd el satr bta3i - 3dd el satr bta3 el khasm
+  // score = my score - opponent score
   auto evaluate = [&](const Board<char>& b){
     const XO_Board& xo = static_cast<const XO_Board&>(b);
     return xo.countlines(me) - xo.countlines(opp);
