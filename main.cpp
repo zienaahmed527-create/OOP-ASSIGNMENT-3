@@ -1,0 +1,72 @@
+#include <iostream>
+#include <limits>
+#include <memory>
+
+#include "BoardGame_Framework.h"
+#include "Numerical.h"
+#include "Infinitytictactoe.h"
+#include "SUS.h"
+#include "FourInARow.h"
+#include "5x5tictactoe.h"
+
+using namespace std;
+using namespace bgf;
+
+void menu(){
+     cout << "======== App has Started ========" << endl;
+     cout << "1.Numerical Tic Tac Toe" << endl;
+     cout << "2.Infinity Tic Tac Toe" << endl;
+     cout << "3.SUS Tic Tac Toe" << endl;
+     cout << "4.Four in a Row Tic Tac Toe" << endl;
+     cout << "5.5x5 Tic Tac Toe" << endl;
+     cout << "6.Word Tic Tac Toe" << endl;
+}
+
+int main() {
+    int choice = 0;
+    menu();
+
+    while (choice != 11) {
+
+        if (!(cin >> choice)) {
+            if (cin.eof()) break;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            choice = 0;
+        }
+
+        if (choice == 1) {
+            auto board = make_shared<NumericalBoard>();
+            auto ui = make_shared<NumericalUI>();
+            GameEngine<int> engine(board, ui->setup_players(), ui);
+            engine.run();
+        }
+        else if (choice == 2) {
+            auto board = make_shared<InfinityBoard>();
+            auto ui = make_shared<InfinityUI>();
+            GameEngine<char> engine(board, ui->setup_players(), ui);
+            engine.run();
+        }
+        else if (choice == 3) {
+            auto board = make_shared<SUSBoard>();
+            auto ui = make_shared<SUSUI>();
+            GameEngine<char> engine(board, ui->setup_players(), ui);
+            engine.run();
+        }
+        else if (choice == 4) {
+            auto board = make_shared<FourInARowBoard>();
+            auto ui = make_shared<FourInARowUI>();
+            GameEngine<char> engine(board, ui->setup_players(), ui);
+            engine.run();
+        } else if(choice == 5){
+           rungame();
+        }
+        else if (choice < 12) {
+            cout << "Invalid choice.\n";
+            cout << "Enter Choice : " << endl;
+            menu();
+        }
+    }
+
+    return 0;
+}
