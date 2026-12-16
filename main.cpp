@@ -53,7 +53,8 @@ int main() {
             auto ui = make_shared<InfinityUI>();
             GameEngine<char> engine(board, ui->setup_players(), ui);
             engine.run();
-        } else if(choice == 3){
+        }
+        else if (choice == 3) {
             auto board = make_shared<ObstaclesBoard>();
             auto ui = make_shared<ObstaclesUI>();
             GameEngine<char> engine(board, ui->setup_players(), ui);
@@ -70,9 +71,11 @@ int main() {
             auto ui = make_shared<FourInARowUI>();
             GameEngine<char> engine(board, ui->setup_players(), ui);
             engine.run();
-        } else if(choice == 6){
-           run_5x5tictactoe();
-        } else if(choice == 7){
+        }
+        else if (choice == 6) {
+            run_5x5tictactoe();
+        }
+        else if (choice == 7) {
             run_wordtictactoe();
         }
         else if (choice == 8) {
