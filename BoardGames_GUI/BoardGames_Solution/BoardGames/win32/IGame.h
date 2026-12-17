@@ -20,6 +20,8 @@ struct GameInfo {
     std::string rules;
     std::string p1Label;
     std::string p2Label;
+    unsigned accent = 0x7c5cff;   // card colour in the menu (0xRRGGBB)
+    std::string badge;            // short monogram shown on the card
 };
 
 struct Setup {
@@ -35,6 +37,8 @@ public:
     virtual int cols() const = 0;
     virtual RenderStyle style() const = 0;
     virtual std::string cellText(int r, int c) const = 0; // "" = empty, "#" = obstacle
+    virtual bool cellHidden(int, int) const { return false; }    // not part of the board (pyramid / diamond corners)
+    virtual bool cellSelected(int, int) const { return false; }  // highlighted (piece picked up before moving)
 
     virtual int currentPlayer() const = 0;            // 0 or 1
     virtual std::string playerName(int i) const = 0;

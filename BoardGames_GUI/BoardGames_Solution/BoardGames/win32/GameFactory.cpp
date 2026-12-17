@@ -27,6 +27,10 @@
 #include "../5x5tictactoe.h"
 #include "../wordtictactoe.h"
 #include "../ObstaclesGame.h"
+#include "../pyramid-tictactoe.h"
+#include "../4x4tictactoe.h"
+#include "../DiamondTicTacToe.h"
+#include "../MisereTicTacToe.h"
 
 namespace {
 
@@ -45,6 +49,8 @@ struct Spec {
     std::vector<PaletteItem> palette;
     std::function<bool(const bgf::Board<T>&, const bgf::Player<T>&, int)> paletteEnabled;
     std::function<std::string()> info;
+    std::function<bool(int, int)> hidden;                    // cell is not part of the board
+    std::function<bool(int, int)> selected;                  // cell is highlighted
     std::function<void(int, const std::vector<std::vector<T>>&, const std::vector<std::vector<T>>&)> afterMove;
     std::string hint;
 };
@@ -57,7 +63,12 @@ public:
     int rows() const override { return s_.rows; }
     int cols() const override { return s_.cols; }
     RenderStyle style() const override { return s_.style; }
-    std::string cellText(int r, int c) const override { return s_.cellText(engine_.get_board().get_cell(r, c)); }
+    std::string cellText(int r, int c) const override {
+        if (hidden_(r, c)) return std::string();
+        return s_.cellText(engine_.get_board().get_cell(r, c));
+    }
+    bool cellHidden(int r, int c) const override { return hidden_(r, c); }
+    bool cellSelected(int r, int c) const override { return s_.selected && s_.selected(r, c); }
 
     int currentPlayer() const override { return (&engine_.get_current_player() == s_.players[0].get()) ? 0 : 1; }
     std::string playerName(int i) const override { return s_.players[i]->get_name(); }
@@ -97,6 +108,7 @@ private:
         if (s_.afterMove) s_.afterMove(mover, before, engine_.get_board().get_board_matrix());
         return true;
     }
+    bool hidden_(int r, int c) const { return s_.hidden && s_.hidden(r, c); }
     Spec<T> s_;
     bgf::GameEngine<T> engine_;
     std::string err_;
@@ -276,6 +288,85 @@ std::unique_ptr<IGame> build_Word(const Setup& su) {
     return std::make_unique<Adapter<char>>(std::move(s));
 }
 
+// ---- Pyramid: 3 rows (1-3-5 cells) drawn inside a 3x5 grid
+std::unique_ptr<IGame> build_Pyramid(const Setup& su) {
+    Spec<char> s;
+    s.rows = 3; s.cols = 5;
+    s.board = std::make_shared<PyramidBoard>();
+    PlayerKit<char> kit;
+    kit.smart = [](const std::string& n, char c) { return std::make_shared<PyramidSmartAI>(n, c); };
+    makePlayers<char>(s, su, 'X', 'O', kit);
+    s.symbol[0] = "X"; s.symbol[1] = "O";
+    s.cellText = charText; s.makeMove = clickCell;
+    s.hidden = [](int r, int c) {
+        if (r == 0) return c != 2;
+        if (r == 1) return c < 1 || c > 3;
+        return false;
+    };
+    s.hint = "Pyramid board with 9 cells. Get 3 of your marks in a straight line.";
+    return std::make_unique<Adapter<char>>(std::move(s));
+}
+
+// ---- 4x4 moving: place 4 pieces each, then slide one piece per turn to an adjacent empty cell
+std::unique_ptr<IGame> build_TTT4x4(const Setup& su) {
+    Spec<char> s;
+    s.rows = s.cols = 4;
+    auto board = std::make_shared<TicTacToe4x4Board>();
+    s.board = board;
+    PlayerKit<char> kit;
+    kit.smart = [](const std::string& n, char c) { return make_4x4_smart_ai(n, c); };
+    makePlayers<char>(s, su, 'X', 'O', kit);
+    s.symbol[0] = "X"; s.symbol[1] = "O";
+    s.cellText = charText;
+    auto sel = std::make_shared<std::array<int, 2>>(std::array<int, 2>{ -1, -1 });   // picked-up piece
+    s.makeMove = [board, sel](int r, int c, int, const bgf::Player<char>& p, std::string& err) -> std::optional<bgf::Move<char>> {
+        char me = p.get_symbol();
+        if (board->is_placement_phase(me)) return bgf::Move<char>(r, c, me);
+        if (board->get_cell(r, c) == me) { (*sel)[0] = r; (*sel)[1] = c; return std::nullopt; }   // (re)pick a piece
+        if ((*sel)[0] < 0) { err = "Click one of your own pieces first."; return std::nullopt; }
+        int fr = (*sel)[0], fc = (*sel)[1];
+        (*sel)[0] = (*sel)[1] = -1;
+        return bgf::Move<char>(r, c, me, fr, fc);
+    };
+    s.selected = [sel](int r, int c) { return (*sel)[0] == r && (*sel)[1] == c; };
+    s.info = [board, sel] {
+        if ((*sel)[0] >= 0) return std::string("Piece picked - click an adjacent empty cell");
+        bool placing = board->is_placement_phase('X') || board->is_placement_phase('O');
+        if (placing) return "Placing   X: " + std::to_string(board->get_piece_count('X')) + "/4   O: " + std::to_string(board->get_piece_count('O')) + "/4";
+        return std::string("Movement phase");
+    };
+    s.hint = "Each player first places 4 pieces. Then click one of your pieces and an adjacent empty cell to slide it. Get 3 in a line.";
+    return std::make_unique<Adapter<char>>(std::move(s));
+}
+
+// ---- Diamond: 13-cell diamond inside a 5x5 grid. Win = a 3-line AND a 4-line in different directions.
+std::unique_ptr<IGame> build_Diamond(const Setup& su) {
+    Spec<char> s;
+    s.rows = s.cols = 5;
+    s.board = std::make_shared<DiamondBoard>();
+    PlayerKit<char> kit;
+    kit.smart = [](const std::string& n, char c) { return std::make_shared<DiamondAIPlayer>(n, c, c == 'X' ? 'O' : 'X'); };
+    makePlayers<char>(s, su, 'X', 'O', kit);
+    s.symbol[0] = "X"; s.symbol[1] = "O";
+    s.cellText = charText; s.makeMove = clickCell;
+    s.hidden = [](int r, int c) { return !DiamondBoard::is_diamond_cell(r, c); };
+    s.hint = "To win, complete a 3-in-a-row AND a 4-in-a-row in different directions (they may share at most one mark).";
+    return std::make_unique<Adapter<char>>(std::move(s));
+}
+
+// ---- Misere: three in a row LOSES
+std::unique_ptr<IGame> build_Misere(const Setup& su) {
+    Spec<char> s;
+    s.board = std::make_shared<MisereBoard>();
+    PlayerKit<char> kit;
+    kit.smart = [](const std::string& n, char c) { return std::make_shared<MisereAIPlayer>(n, c, c == 'X' ? 'O' : 'X'); };
+    makePlayers<char>(s, su, 'X', 'O', kit);
+    s.symbol[0] = "X"; s.symbol[1] = "O";
+    s.cellText = charText; s.makeMove = clickCell;
+    s.hint = "Avoid making 3 in a row - whoever completes a line of three LOSES. A full board is a draw.";
+    return std::make_unique<Adapter<char>>(std::move(s));
+}
+
 // ================================================================ registry
 //  One line per game. 'smart' = does this game have a Smart AI?
 struct Entry {
@@ -285,14 +376,18 @@ struct Entry {
 
 const std::vector<Entry>& registry() {
     static const std::vector<Entry> r = {
-        // smart  title                    rules                                                  p1 label          p2 label
-        { { false, "Numerical Tic-Tac-Toe", "Odd vs even numbers - make a line that sums to 15.", "Player 1 (odd)",    "Player 2 (even)"   }, build_Numerical   },
-        { { true,  "Infinity Tic-Tac-Toe",  "Only your 3 newest marks stay. Never a draw.",       "Player 1 (X)",      "Player 2 (O)"      }, build_Infinity    },
-        { { true,  "Obstacles Tic-Tac-Toe", "4 in a row on 6x6 while random blocks appear.",      "Player 1 (X)",      "Player 2 (O)"      }, build_Obstacles   },
-        { { true,  "SUS Tic-Tac-Toe",       "Score points by completing S-U-S lines.",            "Player 1 (S)",      "Player 2 (U)"      }, build_SUS         },
-        { { true,  "Four in a Row",         "Drop discs, connect four.",                          "Player 1 (Red)",    "Player 2 (Yellow)" }, build_FourInARow  },
-        { { true,  "5x5 Tic-Tac-Toe",       "Most 3-in-a-row lines after 24 moves wins.",         "Player 1 (X)",      "Player 2 (O)"      }, build_XO5x5       },
-        { { true,  "Word Tic-Tac-Toe",      "Place letters and spell a 3-letter word.",           "Player 1",          "Player 2"          }, build_Word        },
+        // smart  title                    rules                                                   p1 label          p2 label            accent    badge
+        { { false, "Numerical Tic-Tac-Toe", "Odd vs even numbers - make a line that sums to 15.", "Player 1 (odd)",  "Player 2 (even)",  0x38bdf8, "15"  }, build_Numerical   },
+        { { true,  "Infinity Tic-Tac-Toe",  "Only your 3 newest marks stay. Never a draw.",        "Player 1 (X)",    "Player 2 (O)",     0xa78bfa, "INF" }, build_Infinity    },
+        { { true,  "Obstacles Tic-Tac-Toe", "4 in a row on 6x6 while random blocks appear.",       "Player 1 (X)",    "Player 2 (O)",     0xfb923c, "6x6" }, build_Obstacles   },
+        { { true,  "SUS Tic-Tac-Toe",       "Score points by completing S-U-S lines.",             "Player 1 (S)",    "Player 2 (U)",     0x34d399, "SUS" }, build_SUS         },
+        { { true,  "Four in a Row",         "Drop discs, connect four.",                           "Player 1 (Red)",  "Player 2 (Yellow)",0xef4444, "4"   }, build_FourInARow  },
+        { { true,  "5x5 Tic-Tac-Toe",       "Most 3-in-a-row lines after 24 moves wins.",          "Player 1 (X)",    "Player 2 (O)",     0x60a5fa, "5x5" }, build_XO5x5       },
+        { { true,  "Word Tic-Tac-Toe",      "Place letters and spell a 3-letter word.",            "Player 1",        "Player 2",         0xf472b6, "ABC" }, build_Word        },
+        { { true,  "Pyramid Tic-Tac-Toe",   "Pyramid-shaped board - get 3 in a line.",             "Player 1 (X)",    "Player 2 (O)",     0xfacc15, "PYR" }, build_Pyramid     },
+        { { true,  "4x4 Moving Tic-Tac-Toe","Place 4 pieces each, then slide them. 3 in a line wins.","Player 1 (X)", "Player 2 (O)",     0x2dd4bf, "4x4" }, build_TTT4x4      },
+        { { true,  "Diamond Tic-Tac-Toe",   "Make a 3-line and a 4-line in different directions.", "Player 1 (X)",    "Player 2 (O)",     0x22d3ee, "DIA" }, build_Diamond     },
+        { { true,  "Mis\xc3\xa8re" " Tic-Tac-Toe",    "Reverse rules - making 3 in a row makes you lose.",   "Player 1 (X)",    "Player 2 (O)",     0xf87171, "!3"  }, build_Misere      },
     };
     return r;
 }
