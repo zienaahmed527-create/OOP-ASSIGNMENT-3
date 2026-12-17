@@ -332,8 +332,7 @@ optional<Move<char>> DiamondAIPlayer::choose_move() {
     auto moves = order_moves(*sim_board, this->symbol);
     if (moves.empty()) return nullopt;
 
-    cout << "[Smart AI - " << this->name << "] analyzing diamond lines...
-";
+    cout << "[Smart AI - " << this->name << "] analyzing diamond lines...\\n";
 
     // Adaptive search depth: deeper search as board fills up (up to full endgame solve!)
     int remaining = static_cast<int>(moves.size());
@@ -356,8 +355,7 @@ optional<Move<char>> DiamondAIPlayer::choose_move() {
     }
 
     cout << "[Smart AI - " << this->name << "] plays ("
-         << best_move.get_x() << ", " << best_move.get_y() << ")
-";
+         << best_move.get_x() << ", " << best_move.get_y() << ")\\n";
     return best_move;
 }
 
@@ -366,32 +364,20 @@ optional<Move<char>> DiamondAIPlayer::choose_move() {
 DiamondUI::DiamondUI() : ConsoleUI<char>(3) {}
 
 void DiamondUI::display_welcome() const {
-    cout << "
-===================================================
-"
-         << "             DIAMOND TIC-TAC-TOE (5x5)             
-"
-         << "===================================================
-"
-         << "Rule: Win by completing BOTH a 3-in-a-row AND a
-"
-         << "      4-in-a-row in DIFFERENT directions at once
-"
-         << "      (they may share at most 1 common mark).
-"
-         << "===================================================
-
-";
+    cout << "\n ===================================================\n"
+         << "             DIAMOND TIC-TAC-TOE (5x5)             \n"
+         << "===================================================\n"
+         << "Rule: Win by completing BOTH a 3-in-a-row AND a\n"
+         << "      4-in-a-row in DIFFERENT directions at once\n"
+         << "      (they may share at most 1 common mark).\n"
+         << "===================================================\n\n";
 }
 
 void DiamondUI::display_board_matrix(const vector<vector<char>>& matrix) const {
     if (matrix.empty() || matrix[0].empty()) return;
 
-    cout << "
-        0     1     2     3     4
-";
-    cout << "                  +-----+
-";
+    cout << "\n        0     1     2     3     4\n";
+    cout << "                  +-----+\n";
 
     for (int r = 0; r < 5; ++r) {
         cout << "  " << r << "   ";
@@ -405,22 +391,17 @@ void DiamondUI::display_board_matrix(const vector<vector<char>>& matrix) const {
                 cout << "      ";
             }
         }
-        cout << "
-";
+        cout << "\n";
 
         if (r == 0 || r == 3) {
-            cout << "            +-----+-----+-----+
-";
+            cout << "            +-----+-----+-----+\n";
         } else if (r == 1 || r == 2) {
-            cout << "      +-----+-----+-----+-----+-----+
-";
+            cout << "      +-----+-----+-----+-----+-----+\n";
         } else if (r == 4) {
-            cout << "                  +-----+
-";
+            cout << "                  +-----+\n";
         }
     }
-    cout << "
-";
+    cout << "\n";
 }
 
 optional<Move<char>> DiamondUI::get_human_move(const Player<char>& player) {
@@ -429,8 +410,7 @@ optional<Move<char>> DiamondUI::get_human_move(const Player<char>& player) {
          << "], enter row and column inside diamond (e.g., 2 2): ";
     if (!(cin >> x >> y)) {
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '
-');
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return nullopt;
     }
     return Move<char>(x, y, player.get_symbol());
@@ -454,8 +434,7 @@ array<shared_ptr<Player<char>>, 2> DiamondUI::setup_players() {
         } else {
             players[i] = make_shared<Player<char>>(name, syms[i], PlayerType::HUMAN);
         }
-        cout << "---------------------------------------------------
-";
+        cout << "---------------------------------------------------\n";
     }
     return players;
 }

@@ -184,8 +184,7 @@ optional<Move<char>> MisereAIPlayer::choose_move() {
     auto moves = order_moves(*sim_board, this->symbol);
     if (moves.empty()) return nullopt;
 
-    cout << "[Smart AI - " << this->name << "] thinking...
-";
+    cout << "[Smart AI - " << this->name << "] thinking...\n";
 
     int best_score = numeric_limits<int>::min();
     Move<char> best_move = moves.front();
@@ -206,8 +205,7 @@ optional<Move<char>> MisereAIPlayer::choose_move() {
     }
 
     cout << "[Smart AI - " << this->name << "] plays ("
-         << best_move.get_x() << ", " << best_move.get_y() << ")
-";
+         << best_move.get_x() << ", " << best_move.get_y() << ")\n";
     return best_move;
 }
 
@@ -216,42 +214,28 @@ optional<Move<char>> MisereAIPlayer::choose_move() {
 MisereUI::MisereUI() : ConsoleUI<char>(3) {}
 
 void MisereUI::display_welcome() const {
-    cout << "
-=============================================
-"
-         << "      MISERE TIC-TAC-TOE (INVERSE 3x3)       
-"
-         << "=============================================
-"
-         << "Rule: Avoid making 3-in-a-row! If you make
-"
-         << "      3 of your marks in a line, YOU LOSE.
-"
-         << "=============================================
-
-";
+    cout << "\n=============================================\n"
+         << "      MISERE TIC-TAC-TOE (INVERSE 3x3)       \n"
+         << "=============================================\n"
+         << "Rule: Avoid making 3-in-a-row! If you make\n"
+         << "      3 of your marks in a line, YOU LOSE.\n"
+         << "=============================================\n\n";
 }
 
 void MisereUI::display_board_matrix(const vector<vector<char>>& matrix) const {
     if (matrix.empty() || matrix[0].empty()) return;
 
-    cout << "
-       0     1     2
-";
-    cout << "    +-----+-----+-----+
-";
+    cout << "\n       0     1     2\n";
+    cout << "    +-----+-----+-----+\n";
     for (int i = 0; i < 3; ++i) {
         cout << "  " << i << " |";
         for (int j = 0; j < 3; ++j) {
             char cell = matrix[i][j];
             cout << "  " << cell << "  |";
         }
-        cout << "
-    +-----+-----+-----+
-";
+        cout << "\n     +-----+-----+-----+\n";
     }
-    cout << "
-";
+    cout << "\n";
 }
 
 optional<Move<char>> MisereUI::get_human_move(const Player<char>& player) {
@@ -260,8 +244,7 @@ optional<Move<char>> MisereUI::get_human_move(const Player<char>& player) {
          << "], enter row (0-2) and column (0-2): ";
     if (!(cin >> x >> y)) {
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '
-');
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return nullopt;
     }
     return Move<char>(x, y, player.get_symbol());
@@ -285,8 +268,7 @@ array<shared_ptr<Player<char>>, 2> MisereUI::setup_players() {
         } else {
             players[i] = make_shared<Player<char>>(name, syms[i], PlayerType::HUMAN);
         }
-        cout << "---------------------------------------------
-";
+        cout << "---------------------------------------------\n";
     }
     return players;
 }

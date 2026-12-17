@@ -11,6 +11,10 @@
 #include "5x5tictactoe.h"
 #include "wordtictactoe.h"
 #include "ObstaclesGame.h"
+#include "4x4tictactoe.h"
+#include "DiamondTicTacToe.h"
+#include "MisereTicTacToe.h"
+#include "pyramid-tictactoe.h"
 
 using namespace std;
 using namespace bgf;
@@ -25,6 +29,9 @@ void menu(){
      cout << "6.5x5 Tic Tac Toe" << endl;
      cout << "7.Word Tic Tac Toe" << endl;
      cout << "8.4x4 Tic Tac Toe" << endl;
+     cout << "9.Diamond Tic Tac Toe" << endl;
+     cout << "10.Misere Tic Tac Toe" << endl;
+     cout << "11.pyramid-tictactoe" << endl;
      cout << "12.Exit" << endl;
 }
 
@@ -69,7 +76,8 @@ int main() {
         else if (choice == 5) {
             auto board = make_shared<FourInARowBoard>();
             auto ui = make_shared<FourInARowUI>();
-            GameEngine<char> engine(board, ui->setup_players(), ui);
+            auto players = ui->setup_players();
+            GameEngine<char> engine(board, players, ui);
             engine.run();
         }
         else if (choice == 6) {
@@ -88,6 +96,28 @@ int main() {
                 ui
             );
             game.run();
+        } else if(choice == 9){
+            auto board = make_shared<DiamondBoard>();
+            auto ui = make_shared<DiamondUI>();
+            auto players = ui->setup_players();
+            GameEngine<char> engine(board, players, ui);
+            engine.run();
+        } else if(choice == 10){
+            auto board = make_shared<MisereBoard>();
+            auto ui = make_shared<MisereUI>();
+            auto players = ui->setup_players();
+            GameEngine<char> engine(board,players , ui);
+            engine.run();
+        } else if(choice == 11){
+            auto ui = std::make_shared<PyramidConsoleUI>();
+            auto players = ui->setup_players();
+            auto board = std::make_shared<PyramidBoard>();
+            bgf::GameEngine<char> game(
+            board,
+            players,
+            ui
+           );
+          game.run();
         }
         else if (choice != 12) {
             cout << "Invalid choice" << endl;
