@@ -147,9 +147,11 @@ array<shared_ptr<Player<char>>, 2> XO_UI ::setup_players() {
             players[0] = make_shared<XO_Player>(name1,'X',type1);
             break;
         case PlayerType :: RANDOM:
-        case PlayerType :: AI:
             players[0] = make_shared<RandomPlayer<char>>(name1,'X');
             break;
+          case PlayerType :: AI:
+          players[0] = make_shared <XO_Player>(name1 ,'X', type1);
+          break;
     }
     string name2 = prompt_player_name("Player 2"); // input of player 2 name
     PlayerType type2 = prompt_player_type("Player 2"); // input of player 2 type
@@ -158,9 +160,11 @@ array<shared_ptr<Player<char>>, 2> XO_UI ::setup_players() {
             players[1] = make_shared<XO_Player>(name2,'O',type2);
             break;
         case PlayerType :: RANDOM:
-        case PlayerType :: AI:
             players[1] = make_shared<RandomPlayer<char>>(name2,'O');
             break;
+        case PlayerType :: AI:
+          players[1] = make_shared <XO_Player>(name2 ,'O', type2);
+          break;
     }
     return players;
 }
